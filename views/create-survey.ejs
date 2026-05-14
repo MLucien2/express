@@ -1,0 +1,89 @@
+<div class="page-header">
+    <h1>Vytvořit novou anketu</h1>
+    <p>Vytvořte anketu s libovolným počtem otázek</p>
+</div>
+
+<div class="create-survey-container">
+    <form id="surveyForm" method="POST" action="/create" class="survey-form">
+        <div class="form-group">
+            <label for="title">Název ankety *</label>
+            <input type="text" id="title" name="title" required placeholder="Např. Spokojenost se zbožím">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Popis ankety</label>
+            <textarea id="description" name="description" rows="3" placeholder="Popis a instrukce pro vyplnění ankety"></textarea>
+        </div>
+
+        <div class="questions-section">
+            <h3>Otázky</h3>
+            <div id="questionsContainer"></div>
+            <button type="button" id="addQuestionBtn" class="btn btn-secondary">+ Přidat otázku</button>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Vytvořit anketu</button>
+            <a href="/" class="btn btn-outline">Zrušit</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    let questionCount = 0;
+
+    const addQuestion = () => {
+        const container = document.getElementById('questionsContainer');
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-form';
+        questionDiv.id = `question-${questionCount}`;
+
+        questionDiv.innerHTML = `
+            <div class="question-header">
+                <h4>Otázka ${questionCount + 1}</h4>
+                <button type="button" class="btn-remove" onclick="removeQuestion('question-${questionCount}')">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label for="q${questionCount}_title">Text otázky *</label>
+                <input type="text" name="questions[${questionCount}][title]" required placeholder="Zadejte otázku">
+            </div>
+
+            <div class="form-group">
+                <label for="q${questionCount}_type">Typ otázky *</label>
+                <select name="questions[${questionCount}][type]" class="question-type" onchange="updateQuestionType('question-${questionCount}', this.value)" required>
+                    <option value="">-- Vyberte typ --</option>
+                    <option value="closed">Uzavřená otázka (výběr z možností)</option>
+                    <option value="open">Otevřená otázka (text)</option>
+                </select>
+            </div>
+
+            <div class="options-container" id="options-question-${questionCount}" style="display:none;">
+                <label>Možnosti odpovědí (každá na nový řádek) *</label>
+                <textarea name="questions[${questionCount}][options]" placeholder="Možnost 1&#10;Možnost 2&#10;Možnost 3" rows="4"></textarea>
+            </div>
+        `;
+
+        container.appendChild(questionDiv);
+        questionCount++;
+    };
+
+    const removeQuestion = (questionId) => {
+        document.getElementById(questionId).remove();
+    };
+
+    const updateQuestionType = (questionId, type) => {
+        const optionsContainer = document.getElementById(`options-${questionId}`);
+        if (type === 'closed') {
+            optionsContainer.style.display = 'block';
+            optionsContainer.querySelector('textarea').required = true;
+        } else {
+            optionsContainer.style.display = 'none';
+            optionsContainer.querySelector('textarea').required = false;
+        }
+    };
+
+    document.getElementById('addQuestionBtn').addEventListener('click', addQuestion);
+
+    // Přidat jednu otázku na začátek
+    addQuestion();
+</script>

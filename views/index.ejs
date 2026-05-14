@@ -1,0 +1,38 @@
+<div class="page-header">
+    <h1>Ankety</h1>
+    <p>Vytvářejte a vyplňujte ankety online</p>
+</div>
+
+<section class="surveys-container">
+    <% if (surveys && surveys.length > 0) { %>
+        <div class="surveys-grid">
+            <% surveys.forEach(survey => { %>
+                <div class="survey-card">
+                    <div class="survey-content">
+                        <h2><%= survey.title %></h2>
+                        <p class="survey-description"><%= survey.description %></p>
+                        <p class="survey-questions">
+                            <strong><%= survey.questions.length %></strong> otázek
+                        </p>
+                        <small class="survey-date">
+                            Vytvořeno: <%= new Date(survey.createdAt).toLocaleDateString('cs-CZ') %>
+                        </small>
+                    </div>
+                    <div class="survey-actions">
+                        <a href="/survey/<%= survey.id %>" class="btn btn-success">Vyplnit anketu</a>
+                        <a href="/results/<%= survey.id %>" class="btn btn-info">Zobrazit výsledky</a>
+                        <form method="POST" action="/delete/<%= survey.id %>" style="display: inline;" onsubmit="return confirm('Opravdu chcete smazat tuto anketu?');">
+                            <button type="submit" class="btn btn-danger">Smazat</button>
+                        </form>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <div class="empty-state">
+            <h2>Zatím žádné ankety</h2>
+            <p>Vytvořte svou první anketu!</p>
+            <a href="/create" class="btn btn-primary">Vytvořit anketu</a>
+        </div>
+    <% } %>
+</section>

@@ -1,0 +1,136 @@
+<div class="page-header">
+    <h1>Výsledky ankety: <%= survey.title %></h1>
+    <p>Analýza odpovědí na anketu</p>
+</div>
+
+<div class="results-container">
+    <div class="results-summary">
+        <div class="summary-stat">
+            <h3><%= stats.totalResponses %></h3>
+            <p>Celkový počet odpovědí</p>
+        </div>
+        <div class="summary-stat">
+            <h3><%= survey.questions.length %></h3>
+            <p>Počet otázek</p>
+        </div>
+    </div>
+
+    <div class="results-questions">
+        <% Object.keys(stats.questions).forEach(function(questionId, index) { 
+            const question = stats.questions[questionId]; %>
+            <div class="result-question">
+                <h3><%= (index + 1) %>. <%= question.title %></h3>
+
+                <% if (question.type === 'closed') { %>
+                    <div class="chart-container">
+                        <canvas id="chart-<%= questionId %>" class="chart" data-type="closed"></canvas>
+                    </div>
+
+                    <div class="stats-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Možnost</th>
+                                    <th>Počet odpovědí</th>
+                                    <th>Procento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% Object.keys(question.options).forEach(option => {
+                                    const count = question.options[option];
+                                    const percentage = question.total > 0 ? ((count / question.total) * 100).toFixed(1) : 0;
+                                %>
+                                    <tr>
+                                        <td><%= option %></td>
+                                        <td><%= count %></td>
+                                        <td>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: <%= percentage %>%"></div>
+                                                <span class="percentage"><%= percentage %>%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const ctx = document.getElementById('chart-<%= questionId %>');
+                            if (ctx) {
+                                const labels = <%= JSON.stringify(Object.keys(question.options)) %>;
+                                const data = <%= JSON.stringify(Object.values(question.options)) %>;
+                                const colors = [
+                                    'rgba(54, 162, 235, 0.8)',
+                                    'rgba(255, 99, 132, 0.8)',
+                                    'rgba(75, 192, 75, 0.8)',
+                                    'rgba(255, 206, 86, 0.8)',
+                                    'rgba(153, 102, 255, 0.8)',
+                                    'rgba(255, 159, 64, 0.8)'
+                                ];
+
+                                try {
+                                    const myChart = new Chart(ctx, {
+                                        type: 'bar',
+                                        data: {
+                                            labels: labels,
+                                            datasets: [{
+                                                label: 'Počet odpovědí',
+                                                data: data,
+                                                backgroundColor: colors.slice(0, labels.length),
+                                                borderColor: colors.slice(0, labels.length),
+                                                borderWidth: 1
+                                            }]
+                                        },
+                                        options: {
+                                            responsive: true,
+                                            maintainAspectRatio: true,
+                                            scales: {
+                                                y: {
+                                                    beginAtZero: true,
+                                                    ticks: {
+                                                        stepSize: 1
+                                                    }
+                                                }
+                                            },
+                                            plugins: {
+                                                legend: {
+                                                    display: false
+                                                }
+                                            }
+                                        }
+                                    });
+                                } catch (e) {
+                                    console.log('Chart.js není dostupný');
+                                }
+                            }
+                        });
+                    </script>
+
+                <% } else { %>
+                    <div class="open-answers">
+                        <h4>Odpovědi respondentů:</h4>
+                        <% if (question.answers.length > 0) { %>
+                            <ul class="answers-list">
+                                <% question.answers.forEach((answer, idx) => { %>
+                                    <li>
+                                        <span class="answer-number"><%= (idx + 1) %>.</span>
+                                        <p><%= answer %></p>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                        <% } else { %>
+                            <p class="no-answers">Zatím žádné odpovědi na tuto otázku</p>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        <% }); %>
+    </div>
+
+    <div class="results-actions">
+        <a href="/" class="btn btn-outline">Zpět na seznam anket</a>
+        <a href="/survey/<%= survey.id %>" class="btn btn-primary">Vyplnit anketu znovu</a>
+    </div>
+</div>
